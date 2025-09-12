@@ -15,12 +15,11 @@ func main() {
 	mux := app.routes()
 
 	// print out a message
-	log.Println("setting server on port 8080...")
+	log.Println("Starting server on port 8080...")
 
-	// start teh server
+	// start the server
 	err := http.ListenAndServe(":8080", mux)
 	if err != nil {
 		log.Fatal(err)
 	}
-
 }
