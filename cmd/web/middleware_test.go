@@ -21,8 +21,6 @@ func Test_application_addIPToContext(t *testing.T) {
 		{"", "", "hello:world", false},
 	}
 
-	var app application
-
 	// create a dummy handler that we'll use to check the context
 	nextHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// make sure that the value exits in the constex
@@ -64,7 +62,6 @@ func Test_application_addIPToContext(t *testing.T) {
 
 func Test_application_ipFromcontext(t *testing.T) {
 
-	var app application
 	ctx := context.Background()
 	ctx = context.WithValue(ctx, contextUserkey, "whatever")
 	ip := app.ipFromContext(ctx)
