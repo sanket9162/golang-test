@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-var pathToTemplates = "./../../templates/"
+var pathToTemplates = "./templates/"
 
 func (app *application) Home(w http.ResponseWriter, r *http.Request) {
 	var td = make(map[string]any)
@@ -23,6 +23,11 @@ func (app *application) Home(w http.ResponseWriter, r *http.Request) {
 	_ = app.render(w, r, "home.page.gohtml", &TemplateData{Data: td})
 }
 
+func (app *application) Profile(w http.ResponseWriter, r *http.Request) {
+
+	_ = app.render(w, r, "profile.page.gohtml", &TemplateData{})
+}
+
 type TemplateData struct {
 	IP   string
 	Data map[string]any
@@ -32,6 +37,7 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, t string,
 	// parse the template from disk.
 	parsedTemplate, err := template.ParseFiles(path.Join(pathToTemplates, t), path.Join(pathToTemplates, "base.layout.gohtml"))
 	if err != nil {
+		fmt.Println(err)
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return err
 	}
@@ -60,14 +66,33 @@ func (app *application) Login(w http.ResponseWriter, r *http.Request) {
 	form.Required("email", "password")
 
 	if !form.Valid() {
-		fmt.Fprint(w, "failed validation")
+		// redirect to the login page with error message
+		app.Session.Put(r.Context(), "error", "Invalid login credentials")
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 
 	email := r.Form.Get("email")
 	password := r.Form.Get("password")
 
-	log.Println(email, password)
+	user, err := app.DB.GetUserByEmail(email)
+	if err != nil {
+		// redirect to the login page with error message
+		app.Session.Put(r.Context(), "error", "Invalid login credentials")
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 
-	fmt.Fprint(w, email)
+	log.Println(password, user.FirstName)
+
+	// authenticate the user
+	// if not aithenticated then redirect with error
+	// prevent fixation attack
+	_ = app.Session.RenewToken(r.Context())
+
+	// store success messge in session
+
+	// redirect to some other page
+	app.Session.Put(r.Context(), "flash", "successfuly login")
+	http.Redirect(w, r, "/user/profile", http.StatusSeeOther)
 }
