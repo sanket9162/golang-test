@@ -6,14 +6,15 @@ import (
 	"log"
 	"net/http"
 	"webtest/pkg/data"
-	"webtest/pkg/db"
+	"webtest/pkg/repository"
+	"webtest/pkg/repository/dbrepo"
 
 	"github.com/alexedwards/scs/v2"
 )
 
 type application struct {
 	DSN     string
-	DB      db.PostgresConn
+	DB      repository.DatabaseRepo
 	Session *scs.SessionManager
 }
 
@@ -31,7 +32,7 @@ func main() {
 	}
 	defer conn.Close()
 
-	app.DB = db.PostgresConn{DB: conn}
+	app.DB = &dbrepo.PostgresDBRepo{DB: conn}
 
 	//get a session manager
 	app.Session = getSession()
