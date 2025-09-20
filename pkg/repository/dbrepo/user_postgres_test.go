@@ -200,3 +200,19 @@ func TestPostgresDBRepoGetUserByEmail(t *testing.T) {
 		t.Errorf("wrong eamil returned by GetUserByEmail, expected 2 but got %d", user.ID)
 	}
 }
+
+func TestPostgresDBRepoUpdateUser(t *testing.T) {
+	user, _ := testRepo.GetUser(2)
+	user.FirstName = "sanket"
+	user.Email = "sanket@sanket.com"
+
+	err := testRepo.UpdateUser(*user)
+	if err != nil {
+		t.Errorf("error updating user %d: %s", 2, err)
+	}
+
+	user, _ = testRepo.GetUser(2)
+	if user.FirstName != "sanket" || user.Email != "sanket@sanket.com" {
+		t.Errorf("expected updated record to have first name sanket and email sanket@sanket.com, but got %s %s", user.FirstName, user.Email)
+	}
+}
