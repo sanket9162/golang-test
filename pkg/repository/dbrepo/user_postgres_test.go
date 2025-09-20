@@ -216,3 +216,15 @@ func TestPostgresDBRepoUpdateUser(t *testing.T) {
 		t.Errorf("expected updated record to have first name sanket and email sanket@sanket.com, but got %s %s", user.FirstName, user.Email)
 	}
 }
+
+func TestPostgresDbRepoDeleteUser(t *testing.T) {
+	err := testRepo.DeleteUser(2)
+	if err != nil {
+		t.Errorf("error deleteing user id 2: %s", err)
+	}
+
+	_, err = testRepo.GetUser(2)
+	if err == nil {
+		t.Errorf("retrieved user id 2, who should have been deleted")
+	}
+}
