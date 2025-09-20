@@ -3,9 +3,12 @@ package main
 import (
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net/http"
+	"os"
 	"path"
+	"path/filepath"
 	"time"
 	"webtest/pkg/data"
 )
@@ -110,4 +113,58 @@ func (app *application) authenticate(r *http.Request, user *data.User, password 
 
 	app.Session.Put(r.Context(), "user", user)
 	return true
+}
+
+func (app *application) UploadProfilePic(w http.ResponseWriter, r *http.Request) {
+
+}
+
+type UploadFile struct {
+	OriginalFileName string
+	FileSize         int64
+}
+
+func (app *application) UploadFile(r *http.Request, uploadDir string) ([]*UploadFile, error) {
+	var uploadedFiles []*UploadFile
+
+	err := r.ParseMultipartForm(int64(1024 * 1024 * 5))
+	if err != nil {
+		return nil, fmt.Errorf("the uploaded file is too big, and must be less than %d bytes", 1024*1024*5)
+	}
+
+	for _, fHeaders := range r.MultipartForm.File {
+		for _, hdr := range fHeaders {
+			uploadedFiles, err = func(uploadedFiles []*UploadFile) ([]*UploadFile, error) {
+				var uploadedFile UploadFile
+				infile, err := hdr.Open()
+				if err != nil {
+					return nil, err
+				}
+				defer infile.Close()
+
+				uploadedFile.OriginalFileName = hdr.Filename
+
+				var outfile *os.File
+				defer outfile.Close()
+
+				if outfile, err = os.Create(filepath.Join(uploadDir, uploadedFile.OriginalFileName)); err != nil {
+					return nil, err
+				} else {
+					fileSize, err := io.Copy(outfile, infile)
+					if err != nil {
+						return nil, err
+					}
+					uploadedFile.FileSize = fileSize
+				}
+
+				uploadedFiles = append(uploadedFiles, &uploadedFile)
+				return uploadedFiles, nil
+			}(uploadedFiles)
+			if err != nil {
+				return uploadedFiles, nil
+			}
+		}
+	}
+
+	return uploadedFiles, nil
 }
