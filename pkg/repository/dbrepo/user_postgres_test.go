@@ -228,3 +228,26 @@ func TestPostgresDbRepoDeleteUser(t *testing.T) {
 		t.Errorf("retrieved user id 2, who should have been deleted")
 	}
 }
+
+func TestPostgresDBRepoINsertUserImage(t *testing.T) {
+	var image data.UserImage
+	image.UserID = 1
+	image.FileName = "test.jpg"
+	image.CreatedAt = time.Now()
+	image.UpdatedAt = time.Now()
+
+	newID, err := testRepo.InsertUserImage(image)
+	if err != nil {
+		t.Error("inserting user image failed:", err)
+	}
+
+	if newID != 1 {
+		t.Error("got wrong id for image; should be 1, but got", newID)
+	}
+
+	image.UserID = 100
+	_, err = testRepo.InsertUserImage(image)
+	if err == nil {
+		t.Error("inserted a use image with non-existent user id")
+	}
+}
