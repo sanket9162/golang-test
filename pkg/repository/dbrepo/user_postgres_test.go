@@ -153,7 +153,7 @@ func TestPostgresDBRepoAllUsers(t *testing.T) {
 	testUser := data.User{
 		FirstName: "jack",
 		LastName:  "User",
-		Email:     "admin@example.com",
+		Email:     "jack@example.com",
 		Password:  "secret",
 		IsAdmin:   1,
 		CreatedAt: time.Now(),
@@ -171,4 +171,32 @@ func TestPostgresDBRepoAllUsers(t *testing.T) {
 		t.Errorf("all usrs reports wrong size after insert; expected 2 but got %d", len(users))
 	}
 
+}
+
+func TestPostgresDBRepoGetUser(t *testing.T) {
+	user, err := testRepo.GetUser(1)
+	if err != nil {
+		t.Errorf("error getting user by id: %s", err)
+	}
+
+	if user.Email != "admin@example.com" {
+		t.Errorf("wrong eamil returned by GetUser, expected admin@example.com but got %s", user.Email)
+	}
+
+	_, err = testRepo.GetUser(3)
+	if err == nil {
+		t.Error("no error reported when getting non existent user by id")
+	}
+
+}
+
+func TestPostgresDBRepoGetUserByEmail(t *testing.T) {
+	user, err := testRepo.GetUserByEmail("jack@example.com")
+	if err != nil {
+		t.Errorf("error getting user by email: %s", err)
+	}
+
+	if user.Email != "jack@example.com" {
+		t.Errorf("wrong eamil returned by GetUserByEmail, expected 2 but got %d", user.ID)
+	}
 }
