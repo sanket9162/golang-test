@@ -116,7 +116,33 @@ func (app *application) authenticate(r *http.Request, user *data.User, password 
 }
 
 func (app *application) UploadProfilePic(w http.ResponseWriter, r *http.Request) {
+	file, err := app.UploadFile(r, "/static/img")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	user := app.Session.Get(r.Context(), "user").(data.User)
 
+	var i = data.UserImage{
+		UserID:   user.ID,
+		FileName: file[0].OriginalFileName,
+	}
+
+	_, err = app.DB.InsertUserImage(i)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	updatedUser, err := app.DB.GetUser(user.ID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	app.Session.Put(r.Context(), "user", updatedUser)
+
+	http.Redirect(w, r, "/user/profile", http.StatusSeeOther)
 }
 
 type UploadFile struct {
