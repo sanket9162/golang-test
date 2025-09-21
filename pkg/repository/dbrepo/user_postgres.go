@@ -3,6 +3,7 @@ package dbrepo
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"log"
 	"time"
 	"webtest/pkg/data"
@@ -251,6 +252,7 @@ func (m *PostgresDBRepo) InsertUserImage(i data.UserImage) (int, error) {
 	).Scan(&newID)
 
 	if err != nil {
+		fmt.Println(err)
 		return 0, err
 	}
 
