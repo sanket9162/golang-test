@@ -3,11 +3,18 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"fmt"
+	"image"
+	"image/png"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -199,4 +206,68 @@ func Test_app_Login(t *testing.T) {
 			t.Errorf("%s: no location header", e.name)
 		}
 	}
+}
+
+func Test_app_UploadFiles(t *testing.T) {
+	// set up pipes
+	pr, pw := io.Pipe()
+
+	// creaete a new writter, of type *io.Write
+	writer := multipart.NewWriter(pw)
+
+	// create a waitgroup, and add 1 to it
+	wg := &sync.WaitGroup{}
+	wg.Add(1)
+
+	// simulate uploading a file using a goroutine and our write
+	go simulatePNGUpland("./testdata/img.png", writer, t, wg)
+
+	// read from the pipe which receives data
+	request := httptest.NewRequest("POST", "/", pr)
+	request.Header.Add("Content-type", writer.FormDataContentType())
+
+	// call app.UplaodFiles
+	uploadFiles, err := app.UploadFile(request, "./testdata/uploads/")
+	if err != nil {
+		t.Error(err)
+	}
+
+	// perform out tests
+	if _, err := os.Stat(fmt.Sprintf("./testdata/uploads/%s", uploadFiles[0].OriginalFileName)); os.IsNotExist(err) {
+		t.Errorf("expected file to exist: %s", err.Error())
+	}
+
+	// clean up
+	_ = os.Remove(fmt.Sprintf("./testdata/uploads/%s", uploadFiles[0].OriginalFileName))
+}
+
+func simulatePNGUpland(fileToUpload string, writer *multipart.Writer, t *testing.T, wg *sync.WaitGroup) {
+	defer writer.Close()
+	defer wg.Done()
+
+	// creaete teh form data filed "file" with value begin filename
+	part, err := writer.CreateFormFile("file", path.Base(fileToUpload))
+	if err != nil {
+		t.Error(err)
+	}
+
+	// open the actual file
+	f, err := os.Open(fileToUpload)
+	if err != nil {
+		t.Error(err)
+	}
+	defer f.Close()
+
+	// decode the imaage
+	img, _, err := image.Decode(f)
+	if err != nil {
+		t.Error("error decoding image:", err)
+	}
+
+	// write the ping to our io.write
+	err = png.Encode(part, img)
+	if err != nil {
+		t.Error(err)
+	}
+
 }
