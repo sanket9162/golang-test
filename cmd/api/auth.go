@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"webtest/pkg/data"
 
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -77,4 +78,52 @@ func (app *application) getTokenFromHeaderandVerify(w http.ResponseWriter, r *ht
 
 	// valid token
 	return token, Claims, nil
+}
+
+func (app *application) generateTOkenPair(user *data.User) (TokenPairs, error) {
+	// create the token
+	token := jwt.New(jwt.SigningMethodHS256)
+
+	// set claims
+	Claims := token.Claims.(jwt.MapClaims)
+	Claims["name"] = fmt.Sprintf("%s %s", user.FirstName, user.LastName)
+	Claims["sub"] = fmt.Sprint(user.ID)
+	Claims["aud"] = app.Domain
+	Claims["iss"] = app.Domain
+	if user.IsAdmin == 1 {
+		Claims["admin"] = true
+	} else {
+		Claims["admin"] = false
+	}
+
+	// set the expiry
+	Claims["exp"] = time.Now().Add(jwtTokenExpiry).Unix()
+
+	// create the signed token
+	signedAccessToken, err := token.SignedString([]byte(app.JWTSecret))
+	if err != nil {
+		return TokenPairs{}, err
+	}
+
+	// create the refresh token
+	refreshToken := jwt.New(jwt.SigningMethodHS256)
+	refreshTokenClaims := refreshToken.Claims.(jwt.MapClaims)
+	refreshTokenClaims["sub"] = fmt.Sprint(user.ID)
+
+	// set expiryl must be longer than jwt expiry
+	refreshTokenClaims["exp"] = time.Now().Add(refreshTokenExpiry).Unix()
+
+	// create signed refresh token
+	signedRefreshToken, err := refreshToken.SignedString([]byte(app.JWTSecret))
+	if err != nil {
+		return TokenPairs{}, err
+	}
+
+	var TokenPairs = TokenPairs{
+		Token:              signedAccessToken,
+		refreshTokenExpiry: signedRefreshToken,
+	}
+
+	return TokenPairs, nil
+
 }
