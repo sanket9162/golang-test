@@ -16,10 +16,22 @@ func (app *application) routes() http.Handler {
 	// mux.Use(app.enableCORS)
 
 	// authentication routes - auth handler, refresh
+	mux.Post("/auth", app.authenticate)
+	mux.Post("/refresh-token", app.refresh)
 
 	// test handler
 
 	// protected routes
+	mux.Route("/users", func(mux chi.Router) {
+		// use auth middleware
+
+		mux.Get("/", app.allUsers)
+		mux.Get("/{userID}", app.getUser)
+		mux.Delete("/", app.deleteUser)
+		mux.Put("/", app.insertUser)
+		mux.Patch("/", app.updatUser)
+
+	})
 
 	return mux
 
