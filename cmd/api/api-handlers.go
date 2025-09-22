@@ -3,6 +3,15 @@ package main
 import "net/http"
 
 func (app *application) authenticate(w http.ResponseWriter, r *http.Request) {
+	// read a json playlaod
+
+	// lookup the user by email address
+
+	// check password
+
+	// generate tokens
+
+	// send token to user
 
 }
 
