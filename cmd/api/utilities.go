@@ -40,6 +40,7 @@ func (app *application) writeJSON(w http.ResponseWriter, status int, data interf
 		return err
 	}
 	return nil
+
 }
 
 func (app *application) errorJSON(w http.ResponseWriter, err error, status ...int) {

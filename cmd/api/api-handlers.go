@@ -9,23 +9,24 @@ import (
 
 type Credentials struct {
 	Username string `json:"email"`
-	Password string `json::password"`
+	Password string `json:"password"`
 }
 
 func (app *application) authenticate(w http.ResponseWriter, r *http.Request) {
-	// read a json playlaod
 	var creds Credentials
 
 	// read a json payload
 	err := app.readJSON(w, r, &creds)
 	if err != nil {
 		app.errorJSON(w, errors.New("unauthorized"), http.StatusUnauthorized)
+		return
 	}
 
-	// lookup the user by email address
+	// look up the user by email address
 	user, err := app.DB.GetUserByEmail(creds.Username)
 	if err != nil {
 		app.errorJSON(w, errors.New("unauthorized"), http.StatusUnauthorized)
+		return
 	}
 
 	// check password
@@ -36,7 +37,7 @@ func (app *application) authenticate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// generate tokens
-	tokenPairs, err := app.generateTOkenPair(user)
+	tokenPairs, err := app.generateTokenPair(user)
 	if err != nil {
 		app.errorJSON(w, errors.New("unauthorized"), http.StatusUnauthorized)
 		return

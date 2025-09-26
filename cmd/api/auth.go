@@ -15,8 +15,8 @@ const jwtTokenExpiry = time.Minute * 15
 const refreshTokenExpiry = time.Hour * 24
 
 type TokenPairs struct {
-	Token              string `josn:"access_token"`
-	refreshTokenExpiry string `json:"refresh_token"`
+	Token        string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
 }
 
 type Claims struct {
@@ -24,41 +24,41 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-func (app *application) getTokenFromHeaderandVerify(w http.ResponseWriter, r *http.Request) (string, *Claims, error) {
+func (app *application) getTokenFromHeaderAndVerify(w http.ResponseWriter, r *http.Request) (string, *Claims, error) {
 	// we expect our authorization header to look like this:
 	// Bearer <token>
-	// add a heaader
-	w.Header().Add("Very", "Authorization")
+	// add a header
+	w.Header().Add("Vary", "Authorization")
 
 	// get the authorization header
 	authHeader := r.Header.Get("Authorization")
 
-	//sanity check
+	// sanity check
 	if authHeader == "" {
 		return "", nil, errors.New("no auth header")
 	}
 
 	// split the header on spaces
-	headerParts := strings.Split(authHeader, "")
+	headerParts := strings.Split(authHeader, " ")
 	if len(headerParts) != 2 {
 		return "", nil, errors.New("invalid auth header")
 	}
 
 	// check to see if we have the word "Bearer"
 	if headerParts[0] != "Bearer" {
-		return "", nil, errors.New("unauthroized: no Bearer")
+		return "", nil, errors.New("unauthorized: no Bearer")
 	}
 
 	token := headerParts[1]
 
-	// declear an empty Claims variable
-	Claims := &Claims{}
+	// declare an empty Claims variable
+	claims := &Claims{}
 
-	// parse the token with out claims (we read into claims), using out secret (from the receiver)
-	_, err := jwt.ParseWithClaims(token, Claims, func(token *jwt.Token) (interface{}, error) {
+	// parse the token with our claims (we read into claims), using our secret (from the receiver)
+	_, err := jwt.ParseWithClaims(token, claims, func(token *jwt.Token) (interface{}, error) {
 		// validate the signing algorithm
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexvepected signing method: %v", token.Header["alg"])
+			return nil, fmt.Errorf("unexepected signing method: %v", token.Header["alg"])
 		}
 		return []byte(app.JWTSecret), nil
 	})
@@ -71,33 +71,33 @@ func (app *application) getTokenFromHeaderandVerify(w http.ResponseWriter, r *ht
 		return "", nil, err
 	}
 
-	// make sure that we issed this token
-	if Claims.Issuer != app.Domain {
+	// make sure that we issued this token
+	if claims.Issuer != app.Domain {
 		return "", nil, errors.New("incorrect issuer")
 	}
 
 	// valid token
-	return token, Claims, nil
+	return token, claims, nil
 }
 
-func (app *application) generateTOkenPair(user *data.User) (TokenPairs, error) {
-	// create the token
+func (app *application) generateTokenPair(user *data.User) (TokenPairs, error) {
+	// Create the token.
 	token := jwt.New(jwt.SigningMethodHS256)
 
 	// set claims
-	Claims := token.Claims.(jwt.MapClaims)
-	Claims["name"] = fmt.Sprintf("%s %s", user.FirstName, user.LastName)
-	Claims["sub"] = fmt.Sprint(user.ID)
-	Claims["aud"] = app.Domain
-	Claims["iss"] = app.Domain
+	claims := token.Claims.(jwt.MapClaims)
+	claims["name"] = fmt.Sprintf("%s %s", user.FirstName, user.LastName)
+	claims["sub"] = fmt.Sprint(user.ID)
+	claims["aud"] = app.Domain
+	claims["iss"] = app.Domain
 	if user.IsAdmin == 1 {
-		Claims["admin"] = true
+		claims["admin"] = true
 	} else {
-		Claims["admin"] = false
+		claims["admin"] = false
 	}
 
 	// set the expiry
-	Claims["exp"] = time.Now().Add(jwtTokenExpiry).Unix()
+	claims["exp"] = time.Now().Add(jwtTokenExpiry).Unix()
 
 	// create the signed token
 	signedAccessToken, err := token.SignedString([]byte(app.JWTSecret))
@@ -110,7 +110,7 @@ func (app *application) generateTOkenPair(user *data.User) (TokenPairs, error) {
 	refreshTokenClaims := refreshToken.Claims.(jwt.MapClaims)
 	refreshTokenClaims["sub"] = fmt.Sprint(user.ID)
 
-	// set expiryl must be longer than jwt expiry
+	// set expiry; must be longer than jwt expiry
 	refreshTokenClaims["exp"] = time.Now().Add(refreshTokenExpiry).Unix()
 
 	// create signed refresh token
@@ -119,11 +119,10 @@ func (app *application) generateTOkenPair(user *data.User) (TokenPairs, error) {
 		return TokenPairs{}, err
 	}
 
-	var TokenPairs = TokenPairs{
-		Token:              signedAccessToken,
-		refreshTokenExpiry: signedRefreshToken,
+	var tokenPairs = TokenPairs{
+		Token:        signedAccessToken,
+		RefreshToken: signedRefreshToken,
 	}
 
-	return TokenPairs, nil
-
+	return tokenPairs, nil
 }
