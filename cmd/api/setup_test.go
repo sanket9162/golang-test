@@ -7,7 +7,7 @@ import (
 )
 
 var app application
-var expiredToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZG1pbiI6dHJ1ZSwiYXVkIjoiZXhhbXBsZS5jb20iLCJleHAiOjE3NTkxMjk4MzYsImlzcyI6ImV4YW1wbGUuY29tIiwibmFtZSI6IkpvaG4gRG9lIiwic3ViIjoiMSJ9.wz8d0dZO67VHA48hRPn58tt4GvcMvyMdxuw1XgDcUzI"
+var expiredToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZG1pbiI6dHJ1ZSwiYXVkIjoiZXhhbXBsZd5jb20iLCJleHAiOjE3NTkxMjk4MzYsImlzcyI6ImV4YW1wbGUuY29tIiwibmFtZSI6IkpvaG4gRG9lIiwic3ViIjoiMSJ9.wz8d0dZO67VHA48hRPn58tt4GvcMvyMdxuw1XgDcUzI"
 
 func TestMain(m *testing.M) {
 	app.DB = &dbrepo.TestDBRepo{}
