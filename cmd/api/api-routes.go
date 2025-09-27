@@ -25,7 +25,7 @@ func (app *application) routes() http.Handler {
 		mux.Use(app.authRequired)
 		mux.Get("/", app.allUsers)
 		mux.Get("/{userID}", app.getUser)
-		mux.Delete("/", app.deleteUser)
+		mux.Delete("/{userID}", app.deleteUser)
 		mux.Put("/", app.insertUser)
 		mux.Patch("/", app.updatUser)
 
