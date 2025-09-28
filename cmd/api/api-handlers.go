@@ -138,7 +138,7 @@ func (app *application) getUser(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func (app *application) updatUser(w http.ResponseWriter, r *http.Request) {
+func (app *application) updateUser(w http.ResponseWriter, r *http.Request) {
 	var user data.User
 	err := app.readJSON(w, r, &user)
 	if err != nil {
