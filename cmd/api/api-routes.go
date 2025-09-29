@@ -22,6 +22,7 @@ func (app *application) routes() http.Handler {
 		// refresh-token
 		mux.Get("/refresh-token", app.refresUsingCookie)
 		// logout
+		mux.Get("/logout", app.deleteRefreshCookie)
 	})
 
 	// authentication routes - auth handler, refresh

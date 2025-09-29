@@ -260,3 +260,20 @@ func (app *application) insertUser(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (app *application) deleteRefreshCookie(w http.ResponseWriter, r *http.Request) {
+	delCoolkie := http.Cookie{
+		Name:     "__HOST-refresh_token",
+		Path:     "/",
+		Value:    "",
+		Expires:  time.Unix(0, 0),
+		MaxAge:   -1,
+		SameSite: http.SameSiteStrictMode,
+		Domain:   "localhost",
+		HttpOnly: true,
+		Secure:   true,
+	}
+
+	http.SetCookie(w, &delCoolkie)
+	w.WriteHeader(http.StatusAccepted)
+}
