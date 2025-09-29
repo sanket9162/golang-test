@@ -81,6 +81,23 @@
         refreshTokens();
     })
 
+    let refreshRunning = false;
+    let refreshTime = new Date();
+     let secondRemaining = (600 - refreshRunning.getSeconds()) * 1000;
+    // let secondRemaining = (5 - refreshRunning.getSeconds()) * 1000;
+
+    function autoRefresh() {
+        if (!refreshRunning) {
+            setTimeout(function(){
+                if (access_token !== "") {
+                    setInterval(refreshTokens, 10 * 60 * 1000)
+                }
+            }, secondRemaining);
+        }
+
+        refreshRunning = true
+    }
+
 
     loginBtn.addEventListener("click", function() {
         const payload = {
@@ -127,6 +144,7 @@
                     setUI(true);
                 } else {
                     setUI(false);
+                    autoRefresh();
                 }
             })
             .catch(error => {
